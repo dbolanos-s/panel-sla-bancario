@@ -1,0 +1,145 @@
+/// Todas las medidas del panel, agrupadas por carpeta.
+table Medidas
+
+	/// El «ahora» del panel. Es fijo para que los resultados se puedan reproducir.
+	measure 'Fecha de corte' = MAX(Parametro[FechaCorte])
+		formatString: dd/mm/yyyy hh:nn
+		displayFolder: Resumen
+
+	/// Casos cerrados en el período elegido.
+	measure 'Casos cerrados' = CALCULATE(COUNTROWS(Hechos_Caso), Hechos_Caso[Estado] = "Cerrado")
+		formatString: #,0
+		displayFolder: Resumen
+
+	/// Cerrados hasta su fecha límite.
+	measure 'Cerrados en plazo' = CALCULATE([Casos cerrados], Hechos_Caso[CumpleSla] = 1)
+		formatString: #,0
+		displayFolder: Resumen
+
+	/// Cerrados en plazo ÷ cerrados. Los abiertos ya vencidos no entran: se muestran aparte.
+	measure 'Cumplimiento SLA' = DIVIDE([Cerrados en plazo], [Casos cerrados])
+		formatString: 0.0%
+		displayFolder: Resumen
+
+	/// Mismo cálculo, un mes antes.
+	measure 'Cumplimiento mes anterior' = CALCULATE([Cumplimiento SLA], DATEADD(Dim_Fecha[Fecha], -1, MONTH))
+		formatString: 0.0%
+		displayFolder: Resumen
+
+	/// Diferencia en puntos porcentuales con el mes anterior.
+	measure 'Variación mensual (pp)' =
+			VAR Actual = [Cumplimiento SLA]
+			VAR Anterior = [Cumplimiento mes anterior]
+			RETURN
+			    IF(NOT ISBLANK(Actual) && NOT ISBLANK(Anterior), (Actual - Anterior) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Resumen
+
+	/// Usa la relación inactiva por fecha de ingreso.
+	measure 'Casos ingresados' = CALCULATE(COUNTROWS(Hechos_Caso), USERELATIONSHIP(Hechos_Caso[FechaIngresoKey], Dim_Fecha[FechaKey]))
+		formatString: #,0
+		displayFolder: Resumen
+
+	/// Foto a la fecha de corte: el filtro de mes no la cambia, porque un caso abierto no tiene fecha de cierre.
+	measure 'Casos abiertos' = CALCULATE(COUNTROWS(Hechos_Caso), Hechos_Caso[Estado] = "Abierto", REMOVEFILTERS(Dim_Fecha)) + 0
+		formatString: #,0
+		displayFolder: Abiertos
+
+	/// Abiertos cuya fecha límite ya pasó. Se muestran aparte del cumplimiento.
+	measure 'Abiertos vencidos' =
+			VAR Corte = [Fecha de corte]
+			RETURN
+			    CALCULATE([Casos abiertos], Hechos_Caso[FechaLimite] < Corte) + 0
+		formatString: #,0
+		displayFolder: Abiertos
+
+	/// Abiertos que vencen en las 24 horas corridas siguientes al corte.
+	measure 'Vencen en 24 h' =
+			VAR Corte = [Fecha de corte]
+			RETURN
+			    CALCULATE([Casos abiertos], Hechos_Caso[FechaLimite] >= Corte, Hechos_Caso[FechaLimite] <= Corte + 1) + 0
+		formatString: #,0
+		displayFolder: Abiertos
+
+	/// Casos abiertos, para repartir por nivel de riesgo.
+	measure 'Casos por riesgo' = COUNTROWS(RiesgoCaso)
+		formatString: #,0
+		displayFolder: Abiertos
+
+	/// Aún no vencen, pero al ritmo habitual no alcanzan.
+	measure 'Riesgo alto' = CALCULATE([Casos por riesgo], RiesgoCaso[NivelRiesgo] = "Alto") + 0
+		formatString: #,0
+		displayFolder: Abiertos
+
+	/// Trabajo hábil estimado para terminar los casos abiertos.
+	measure 'Horas pendientes' = SUM(RiesgoCaso[HorasEstimadas])
+		formatString: #,0.0
+		displayFolder: Abiertos
+
+	/// 1,00 = carga promedio del equipo completo.
+	measure 'Carga frente al promedio' =
+			VAR Promedio =
+			    AVERAGEX(ALL(Dim_Responsable), [Casos abiertos])
+			RETURN
+			    DIVIDE([Casos abiertos], Promedio)
+		formatString: 0.00
+		displayFolder: Abiertos
+
+	/// Horas hábiles promedio de las etapas terminadas.
+	measure 'Horas promedio' = DIVIDE(AVERAGE(Hechos_Etapa[MinutosHabiles]), 60)
+		formatString: #,0.0
+		displayFolder: Etapas
+
+	/// La mitad de las etapas tarda menos que esto.
+	measure 'Horas mediana' = DIVIDE(MEDIAN(Hechos_Etapa[MinutosHabiles]), 60)
+		formatString: #,0.0
+		displayFolder: Etapas
+
+	/// Nueve de cada diez etapas tardan menos que esto.
+	measure 'Horas P90' = DIVIDE(PERCENTILE.INC(Hechos_Etapa[MinutosHabiles], 0.9), 60)
+		formatString: #,0.0
+		displayFolder: Etapas
+
+	/// Etapas con fecha de fin en el período.
+	measure 'Etapas terminadas' = COUNT(Hechos_Etapa[MinutosHabiles])
+		formatString: #,0
+		displayFolder: Etapas
+
+	/// Qué parte del tiempo total se va en cada etapa.
+	measure 'Parte del tiempo' =
+			VAR Total = CALCULATE(SUM(Hechos_Etapa[MinutosHabiles]), ALLSELECTED(Dim_Etapa))
+			RETURN
+			    DIVIDE(SUM(Hechos_Etapa[MinutosHabiles]), Total)
+		formatString: 0.0%
+		displayFolder: Etapas
+
+	/// Etapa con mayor promedio de horas hábiles.
+	measure 'Etapa que más demora' =
+			VAR PorEtapa = ADDCOLUMNS(VALUES(Dim_Etapa[Etapa]), "@Horas", [Horas promedio])
+			RETURN
+			    CONCATENATEX(TOPN(1, PorEtapa, [@Horas], DESC), Dim_Etapa[Etapa], " / ")
+		displayFolder: Etapas
+
+	/// De los avisos, cuántos terminaron en incumplimiento. Datos simulados.
+	measure 'Precisión' = DIVIDE(SUM(EvaluacionRiesgo[Aciertos]), SUM(EvaluacionRiesgo[Aciertos]) + SUM(EvaluacionRiesgo[FalsasAlarmas]))
+		formatString: 0.0%
+		displayFolder: Calidad de la alerta
+
+	/// De los incumplimientos, cuántos se avisaron. Datos simulados.
+	measure 'Cobertura' = DIVIDE(SUM(EvaluacionRiesgo[Aciertos]), SUM(EvaluacionRiesgo[Aciertos]) + SUM(EvaluacionRiesgo[NoAvisados]))
+		formatString: 0.0%
+		displayFolder: Calidad de la alerta
+
+	column Vacia
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Vacia
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [Vacia = text], {})
+				in
+				    Origen

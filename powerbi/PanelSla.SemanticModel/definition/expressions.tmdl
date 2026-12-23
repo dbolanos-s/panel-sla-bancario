@@ -1,0 +1,5 @@
+/// Servidor y puerto del contenedor de compose.yaml
+expression Servidor = "127.0.0.1,1434" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Debe coincidir con SQL_BASE en .env
+expression BaseDatos = "PanelSla" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
