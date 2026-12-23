@@ -33,12 +33,12 @@ GO
 CREATE OR ALTER VIEW bi.Hechos_Caso AS
 SELECT CasoId, ProcesoKey, ResponsableKey, FechaIngresoKey, FechaLimiteKey, FechaCierreKey,
        FechaIngreso, FechaLimite, FechaCierre, Estado, CumpleSla,
-       CAST(MinutosHabiles / 60.0 AS decimal(9,2)) AS HorasHabiles
+       MinutosHabiles
 FROM dw.Hechos_Caso;
 GO
 CREATE OR ALTER VIEW bi.Hechos_Etapa AS
 SELECT CasoId, EtapaKey, ProcesoKey, ResponsableKey, FechaFinKey, Inicio, Fin,
-       CAST(MinutosHabiles / 60.0 AS decimal(9,4)) AS HorasHabiles
+       MinutosHabiles
 FROM dw.Hechos_Etapa;
 GO
 
