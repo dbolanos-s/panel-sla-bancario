@@ -1,0 +1,29 @@
+/// Procesos con su SLA en horas hábiles.
+table Dim_Proceso
+
+	column ProcesoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProcesoKey
+
+	column Proceso
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Proceso
+
+	column SlaHoras
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SlaHoras
+
+	partition Dim_Proceso = m
+		mode: import
+		source =
+				let
+				    Filas = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Hc47DsIwDIDhq0SdM7QloK6IG8AYZXDdVDJqE+QmDFyLI3Ax7Mzf74f3gzXd9RW5VAazRIM1pgKdNcMlWONH4UfkNyHlxnnmLOp61ZMOY6mw0QeQft+kzUq8wyHR6DRyEt3kAK2EsGQzQ0Jg0i2T+ln8HnGDvV0owM/YPpj6EP4=", BinaryEncoding.Base64), Compression.Deflate)), {"ProcesoKey", "Proceso", "SlaHoras"}),
+				    Tipos = Table.TransformColumnTypes(Filas, {{"ProcesoKey", Int64.Type}, {"Proceso", type text}, {"SlaHoras", Int64.Type}}, "en-US")
+				in
+				    Tipos

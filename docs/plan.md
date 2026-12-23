@@ -71,5 +71,6 @@ holgura          = horas hábiles hasta el límite − trabajo estimado
 
 ## 6. Fuera de esta versión
 
-- Activar Power Automate (necesita la cuenta de Doménica). Queda el [diseño](alerta-power-automate.md).
-- Publicar en Power BI Service, autenticación de la API, historial de cambios de responsable (SCD tipo 2).
+- Power Automate: queda solo el [ejercicio de diseño](alerta-power-automate.md).
+- Power BI Service y cualquier servicio con costo. El proyecto se cerró el 23-12-2026 como demostración local, con los datos incluidos en `powerbi/demo`.
+- Autenticación de la API, historial de cambios de responsable (SCD tipo 2).

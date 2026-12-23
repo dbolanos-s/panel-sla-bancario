@@ -3,9 +3,19 @@
 Panel en Power BI para seguir el cumplimiento de los acuerdos de nivel de servicio (SLA) de procesos bancarios: qué casos están por vencer, dónde se acumulan y qué etapa causa el retraso.
 
 > Todos los datos son **ficticios** y el proyecto no tiene relación con ningún banco.
-> **Estado:** primera versión. La alerta de Power Automate está [diseñada](docs/alerta-power-automate.md), no activada.
+> **Estado:** terminado como demostración local y gratuita. No usa Power BI Service, licencias de pago ni servicios en la nube.
 
 ![Página de resumen](docs/capturas/resumen.png)
+
+## Ver la demostración
+
+Solo necesitas [Power BI Desktop](https://www.microsoft.com/power-platform/products/power-bi/desktop), que es gratuito y para Windows. Sin servidor, sin claves y sin iniciar sesión.
+
+1. Descarga el repositorio y abre `powerbi/demo/PanelSlaDemo.pbip`.
+2. Pulsa **Actualizar** en la pestaña Inicio. Los datos ya vienen dentro del archivo; hasta ese momento el panel se ve vacío.
+3. Usa los filtros de arriba y las tres pestañas de abajo.
+
+Los casos, las personas y los plazos salen de un generador con semilla fija: **nada es real**. La fecha de corte es siempre el 22-12-2026 a las 10:00, así que verás los mismos números que en estas capturas.
 
 ## Problema
 
@@ -55,6 +65,7 @@ flowchart LR
     S --> D[(dw<br/>estrella y regla)]
     D --> B[(bi<br/>vistas)]
     B --> P[Power BI<br/>TMDL y DAX]
+    B --> E[Demostración<br/>datos incluidos]
     B --> A[API ASP.NET Core<br/>CSV y JSON]
 ```
 
@@ -69,7 +80,9 @@ flowchart LR
 **Estrella:** `Hechos_Caso` (una fila por caso) y `Hechos_Etapa` (una por caso y etapa), con `Dim_Proceso`, `Dim_Responsable`, `Dim_Etapa` y `Dim_Fecha`.
 El SLA se mide en [horas hábiles con feriados de Ecuador](docs/horas-habiles.md).
 
-## Cómo reproducirlo
+## Cómo reproducirlo completo (opcional)
+
+Esto recrea los datos, la base y la API en tu equipo. Tampoco tiene costo.
 
 **Necesitas:** Windows, Docker Desktop, Python 3.13 o superior, [ODBC Driver 18 para SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), .NET SDK 10 y Power BI Desktop. Puertos libres: 1434 y 5085.
 
@@ -113,9 +126,19 @@ El SLA se mide en [horas hábiles con feriados de Ecuador](docs/horas-habiles.md
 
    Ejemplo: `http://localhost:5085/api/indicadores/cumplimiento?desde=2026-10&formato=csv`
 
-5. Abre `powerbi/PanelSla.pbip` y pulsa **Actualizar**. En las credenciales elige **Base de datos**, usuario `panel_lectura` y la clave `SQL_LECTURA_PASSWORD` de tu `.env`. Si cambiaste el puerto o la base, ajusta los parámetros `Servidor` y `BaseDatos`.
+5. Opcional: conecta Power BI a tu base. Abre `powerbi/PanelSla.pbip`, pulsa **Actualizar** y en las credenciales elige **Base de datos**, usuario `panel_lectura` y la clave `SQL_LECTURA_PASSWORD` de tu `.env`. Si cambiaste el puerto o la base, ajusta los parámetros `Servidor` y `BaseDatos`.
 
-Para apagarlo sin perder datos: `docker compose stop`.
+Si cambias los datos o el informe, vuelve a crear la demostración con `.venv\Scripts\python -m etl.demo`.
+
+## Cómo apagar todo
+
+1. Cierra Power BI Desktop. No hace falta guardar.
+2. Detén la API con `Ctrl+C` en su terminal.
+3. Apaga SQL Server. Los datos se conservan para la próxima vez.
+
+   ```powershell
+   docker compose stop
+   ```
 
 ![Swagger](docs/capturas/swagger.png)
 
@@ -139,15 +162,14 @@ dotnet test api/PanelSla.sln
 | Tema | Estado |
 |---|---|
 | KPI de las vistas y de la API | Comprobado contra SQL |
-| Medidas DAX y tres páginas en Power BI Desktop | Comprobado en una **copia temporal** con los mismos datos incrustados. Las capturas salen de esa copia |
-| Conexión de Power BI a SQL Server | **Pendiente**: falta escribir la clave en Power BI y actualizar |
-| Tiempo de refresco del modelo | **Sin medir**: depende del punto anterior |
-| Alerta de Power Automate | **Solo diseñada** |
-| Publicación en Power BI Service | No incluida |
+| Medidas DAX | Comprobado contra SQL, en la demostración abierta en Power BI Desktop |
+| Demostración sin servidor | Abre y carga sin claves. Se probaron con clics los filtros Mes y Proceso (Resumen), Nivel y Responsable (Casos en riesgo) y Proceso (Análisis por etapa) |
+| Conexión opcional de Power BI a SQL Server | **No comprobada**: nadie ha escrito la clave en Power BI todavía |
 
 ## Límites
 
 - La API no tiene autenticación: es para uso local.
+- La alerta por correo no forma parte de la demostración; queda como [ejercicio de diseño](docs/alerta-power-automate.md).
 - La fecha de corte es fija para que el resultado se pueda reproducir.
 - Si un caso cambia de responsable, se guarda solo el actual.
 - Horario de 08:30 a 16:30 supuesto; sin feriados locales.

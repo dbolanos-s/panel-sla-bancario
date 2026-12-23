@@ -1,0 +1,28 @@
+/// Personas ficticias que atienden los casos.
+table Dim_Responsable
+
+	column ResponsableKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ResponsableKey
+
+	column Responsable
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Responsable
+
+	column Equipo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Equipo
+
+	partition Dim_Responsable = m
+		mode: import
+		source =
+				let
+				    Filas = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("bc47DoJAEMbxq0yoaXzbKr4KNb4aQyhGmZBNlh1d2ILjcAAKz7AXc6QihnL++WXyxfEghGBhECJKyX84kHP9durFcGRbUpCEEA8lLq0zDAd8+gaLXjWSGKHVCHfMHOpeNJa4UpQxnJ3KfdNBEZnScqsmv6pJZt04R+3rfjaVusGH8rWBC1VU9LOZ1K2SZyelseqYq7MtmEvaOdm0VyZF/hfJFw==", BinaryEncoding.Base64), Compression.Deflate)), {"ResponsableKey", "Responsable", "Equipo"}),
+				    Tipos = Table.TransformColumnTypes(Filas, {{"ResponsableKey", Int64.Type}, {"Responsable", type text}, {"Equipo", type text}}, "en-US")
+				in
+				    Tipos

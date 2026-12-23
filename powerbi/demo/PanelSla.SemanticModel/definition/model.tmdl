@@ -1,0 +1,21 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-EC
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Medidas
+ref table Dim_Fecha
+ref table Dim_Proceso
+ref table Dim_Etapa
+ref table Dim_Responsable
+ref table Hechos_Caso
+ref table Hechos_Etapa
+ref table RiesgoCaso
+ref table EvaluacionRiesgo
+ref table Parametro
+

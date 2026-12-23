@@ -1,0 +1,31 @@
+/// Etapas en el orden en que ocurren.
+table Dim_Etapa
+
+	column EtapaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: EtapaKey
+
+	column Etapa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Etapa
+		sortByColumn: Orden
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: Orden
+
+	partition Dim_Etapa = m
+		mode: import
+		source =
+				let
+				    Filas = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i4421FFQCkpNTi1Izjy8OU9JR8EwVkch2ggoGpaYk5mSCBZWSMlPLs1NzStJzAGqMAKpMAaqcCwoyk9KhGk0BgmbAIVds1KTS2GiJiBRU6CoX35JZlpmMly5aWwsAA==", BinaryEncoding.Base64), Compression.Deflate)), {"EtapaKey", "Etapa", "Orden"}),
+				    Tipos = Table.TransformColumnTypes(Filas, {{"EtapaKey", Int64.Type}, {"Etapa", type text}, {"Orden", Int64.Type}}, "en-US")
+				in
+				    Tipos

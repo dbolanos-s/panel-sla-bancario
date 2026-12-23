@@ -1,10 +1,14 @@
 """Revisa los archivos del informe sin abrir Power BI."""
 
+import base64
 import json
 import re
+import zlib
 from pathlib import Path
 
 import pytest
+
+from etl.demo import _json, columnas
 
 POWERBI = Path(__file__).resolve().parent.parent / "powerbi"
 MODELO = POWERBI / "PanelSla.SemanticModel" / "definition"
@@ -51,3 +55,38 @@ def test_no_hay_claves_ni_datos_en_el_repositorio():
         if ruta.is_file() and ".pbi" not in ruta.parts:
             assert ruta.suffix != ".abf"
             assert not re.search(r"password\s*=|pwd\s*=", ruta.read_text(encoding="utf-8"), re.I)
+
+
+# ---------------------------------------------------------------- Demostración sin servidor
+
+DEMO = POWERBI / "demo"
+
+
+def _archivos(raiz: Path) -> dict[str, str]:
+    return {
+        r.relative_to(raiz).as_posix(): r.read_text(encoding="utf-8")
+        for carpeta in ("PanelSla.Report", "PanelSla.SemanticModel")
+        for r in (raiz / carpeta).rglob("*") if r.is_file() and ".pbi" not in r.parts
+    }
+
+
+def test_la_demo_solo_cambia_el_origen_de_los_datos():
+    original, demo = _archivos(POWERBI), _archivos(DEMO)
+    assert original.keys() - demo.keys() == {"PanelSla.SemanticModel/definition/expressions.tmdl"}
+    for ruta, texto in demo.items():
+        assert texto.split("\t\tsource =")[0] == original[ruta].split("\t\tsource =")[0], ruta
+        assert "Sql.Database" not in texto
+
+
+def test_la_demo_trae_los_mismos_datos_que_la_base(sql):
+    for archivo in (DEMO / "PanelSla.SemanticModel" / "definition" / "tables").glob("*.tmdl"):
+        if archivo.stem == "Medidas":
+            continue
+        texto = re.search(r'Binary\.FromText\("([^"]+)"', archivo.read_text(encoding="utf-8")).group(1)
+        filas = json.loads(zlib.decompress(base64.b64decode(texto), -15))
+        campos = [c for c, _ in columnas(archivo.read_text(encoding="utf-8"))]
+        # UltimaCarga cambia cada vez que se repite la carga
+        comparar = [i for i, c in enumerate(campos) if c != "UltimaCarga"]
+        esperado = sql(f"SELECT {', '.join(campos)} FROM bi.{archivo.stem}")
+        assert sorted(repr([f[i] for i in comparar]) for f in filas) == sorted(
+            repr([_json(f[i]) for i in comparar]) for f in esperado)
