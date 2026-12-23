@@ -1,0 +1,49 @@
+relationship Hechos_Caso_ProcesoKey
+	fromColumn: Hechos_Caso.ProcesoKey
+	toColumn: Dim_Proceso.ProcesoKey
+
+relationship Hechos_Caso_ResponsableKey
+	fromColumn: Hechos_Caso.ResponsableKey
+	toColumn: Dim_Responsable.ResponsableKey
+
+relationship Hechos_Caso_FechaCierreKey
+	fromColumn: Hechos_Caso.FechaCierreKey
+	toColumn: Dim_Fecha.FechaKey
+
+relationship Hechos_Caso_FechaIngresoKey
+	isActive: false
+	fromColumn: Hechos_Caso.FechaIngresoKey
+	toColumn: Dim_Fecha.FechaKey
+
+relationship Hechos_Caso_FechaLimiteKey
+	isActive: false
+	fromColumn: Hechos_Caso.FechaLimiteKey
+	toColumn: Dim_Fecha.FechaKey
+
+relationship Hechos_Etapa_EtapaKey
+	fromColumn: Hechos_Etapa.EtapaKey
+	toColumn: Dim_Etapa.EtapaKey
+
+relationship Hechos_Etapa_ProcesoKey
+	fromColumn: Hechos_Etapa.ProcesoKey
+	toColumn: Dim_Proceso.ProcesoKey
+
+relationship Hechos_Etapa_ResponsableKey
+	fromColumn: Hechos_Etapa.ResponsableKey
+	toColumn: Dim_Responsable.ResponsableKey
+
+relationship Hechos_Etapa_FechaFinKey
+	fromColumn: Hechos_Etapa.FechaFinKey
+	toColumn: Dim_Fecha.FechaKey
+
+relationship RiesgoCaso_ProcesoKey
+	fromColumn: RiesgoCaso.ProcesoKey
+	toColumn: Dim_Proceso.ProcesoKey
+
+relationship RiesgoCaso_ResponsableKey
+	fromColumn: RiesgoCaso.ResponsableKey
+	toColumn: Dim_Responsable.ResponsableKey
+
+relationship RiesgoCaso_EtapaKey
+	fromColumn: RiesgoCaso.EtapaKey
+	toColumn: Dim_Etapa.EtapaKey

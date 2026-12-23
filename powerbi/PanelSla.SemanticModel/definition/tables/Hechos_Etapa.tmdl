@@ -1,0 +1,64 @@
+/// Una fila por caso y etapa iniciada. Repite proceso y responsable para no unir dos tablas de hechos.
+table Hechos_Etapa
+
+	column CasoId
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CasoId
+
+	column EtapaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: EtapaKey
+
+	column ProcesoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProcesoKey
+
+	column ResponsableKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ResponsableKey
+
+	column FechaFinKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: FechaFinKey
+
+	column Inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: Inicio
+
+	column Fin
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: Fin
+
+	column MinutosHabiles
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: MinutosHabiles
+
+	partition Hechos_Etapa = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Hechos_Etapa"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"CasoId", "EtapaKey", "ProcesoKey", "ResponsableKey", "FechaFinKey", "Inicio", "Fin", "MinutosHabiles"})
+				in
+				    Columnas

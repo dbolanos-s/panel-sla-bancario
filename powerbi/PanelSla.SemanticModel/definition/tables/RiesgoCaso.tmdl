@@ -1,0 +1,102 @@
+/// Foto de los casos abiertos en la fecha de corte. La regla se calcula en SQL (dw.fn_RiesgoCaso).
+table RiesgoCaso
+
+	column CasoId
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CasoId
+
+	column ProcesoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProcesoKey
+
+	column ResponsableKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ResponsableKey
+
+	column EtapaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: EtapaKey
+
+	column EtapaActual
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EtapaActual
+
+	column FechaLimite
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaLimite
+
+	column HorasRestantes
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HorasRestantes
+
+	column HorasEstimadas
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HorasEstimadas
+
+	column HolguraHoras
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HolguraHoras
+
+	column CargaResponsable
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CargaResponsable
+
+	column FactorCarga
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: FactorCarga
+
+	column NivelRiesgo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: NivelRiesgo
+		sortByColumn: OrdenRiesgo
+
+	column OrdenRiesgo
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: OrdenRiesgo
+
+	column VenceEn24h
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: VenceEn24h
+
+	column Motivo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motivo
+
+	partition RiesgoCaso = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "RiesgoCaso"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"CasoId", "ProcesoKey", "ResponsableKey", "EtapaKey", "EtapaActual", "FechaLimite", "HorasRestantes", "HorasEstimadas", "HolguraHoras", "CargaResponsable", "FactorCarga", "NivelRiesgo", "OrdenRiesgo", "VenceEn24h", "Motivo"})
+				in
+				    Columnas

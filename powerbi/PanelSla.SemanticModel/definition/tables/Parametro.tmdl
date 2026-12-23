@@ -1,0 +1,25 @@
+/// Fecha de corte: el «ahora» del panel.
+table Parametro
+	isHidden
+
+	column FechaCorte
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaCorte
+
+	column UltimaCarga
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: UltimaCarga
+
+	partition Parametro = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Parametro"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"FechaCorte", "UltimaCarga"})
+				in
+				    Columnas

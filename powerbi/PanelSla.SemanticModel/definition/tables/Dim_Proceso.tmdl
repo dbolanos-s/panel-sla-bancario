@@ -1,0 +1,30 @@
+/// Procesos con su SLA en horas hábiles.
+table Dim_Proceso
+
+	column ProcesoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProcesoKey
+
+	column Proceso
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Proceso
+
+	column SlaHoras
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SlaHoras
+
+	partition Dim_Proceso = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Dim_Proceso"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"ProcesoKey", "Proceso", "SlaHoras"})
+				in
+				    Columnas

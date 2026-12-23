@@ -1,0 +1,32 @@
+/// Etapas en el orden en que ocurren.
+table Dim_Etapa
+
+	column EtapaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: EtapaKey
+
+	column Etapa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Etapa
+		sortByColumn: Orden
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: Orden
+
+	partition Dim_Etapa = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Dim_Etapa"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"EtapaKey", "Etapa", "Orden"})
+				in
+				    Columnas
