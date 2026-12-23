@@ -1,7 +1,7 @@
 -- Regla de riesgo proyectado. Recibe la fecha de corte y usa SOLO lo que se
 -- sabía en ese momento, así se puede probar en el pasado sin hacer trampa.
--- Los casos abiertos se guardan primero en una variable de tabla: como una sola
--- consulta, SQL Server los recalculaba en cada referencia y era mucho más lento.
+-- Los pasos intermedios se guardan en variables de tabla: escritos como una sola
+-- consulta, SQL Server recalculaba las medianas muchas veces y era mucho más lento.
 IF OBJECTPROPERTY(OBJECT_ID('dw.fn_RiesgoCaso'), 'IsInlineFunction') = 1 DROP FUNCTION dw.fn_RiesgoCaso;
 GO
 CREATE OR ALTER FUNCTION dw.fn_RiesgoCaso (@Corte datetime2(0))
@@ -16,6 +16,8 @@ BEGIN
     DECLARE @Abiertos TABLE (
         CasoId varchar(20) PRIMARY KEY, ProcesoKey int, ResponsableKey int, EtapaKey int, Orden int, SlaHoras int,
         FechaIngreso datetime2(0), FechaLimite datetime2(0), MinRestantes int, MinEnEtapa int);
+    DECLARE @Medianas TABLE (ProcesoKey int, EtapaKey int, Mediana float, PRIMARY KEY (ProcesoKey, EtapaKey));
+    DECLARE @Actual TABLE (CasoId varchar(20) PRIMARY KEY, Mediana float);
 
     -- 1. Casos abiertos en el corte y la etapa en la que estaban
     INSERT @Abiertos
@@ -30,24 +32,24 @@ BEGIN
     WHERE c.FechaIngreso <= @Corte AND (c.FechaCierre IS NULL OR c.FechaCierre > @Corte);
 
     -- 2. Mediana histórica por proceso y etapa: solo etapas terminadas hasta el corte
-    WITH Medianas AS (
-        SELECT DISTINCT ProcesoKey, EtapaKey,
-               PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY MinutosHabiles) OVER (PARTITION BY ProcesoKey, EtapaKey) AS Mediana
-        FROM dw.Hechos_Etapa WHERE Fin <= @Corte
-    ),
+    INSERT @Medianas
+    SELECT DISTINCT ProcesoKey, EtapaKey,
+           PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY MinutosHabiles) OVER (PARTITION BY ProcesoKey, EtapaKey)
+    FROM dw.Hechos_Etapa WHERE Fin <= @Corte;
+
     -- 3. Etapa actual: mediana de las que duraron al menos lo que esta ya lleva
-    Actual AS (
-        SELECT DISTINCT ab.CasoId,
-               PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY h.MinutosHabiles) OVER (PARTITION BY ab.CasoId) AS Mediana
-        FROM @Abiertos ab
-        JOIN dw.Hechos_Etapa h ON h.ProcesoKey = ab.ProcesoKey AND h.EtapaKey = ab.EtapaKey
-                              AND h.Fin <= @Corte AND h.MinutosHabiles >= ab.MinEnEtapa
-    ),
+    INSERT @Actual
+    SELECT DISTINCT ab.CasoId,
+           PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY h.MinutosHabiles) OVER (PARTITION BY ab.CasoId)
+    FROM @Abiertos ab
+    JOIN dw.Hechos_Etapa h ON h.ProcesoKey = ab.ProcesoKey AND h.EtapaKey = ab.EtapaKey
+                          AND h.Fin <= @Corte AND h.MinutosHabiles >= ab.MinEnEtapa;
+
     -- 4. Etapas que faltan después de la actual
-    Siguientes AS (
+    WITH Siguientes AS (
         SELECT ab.CasoId, SUM(m.Mediana) AS Minutos
         FROM @Abiertos ab
-        JOIN Medianas m ON m.ProcesoKey = ab.ProcesoKey
+        JOIN @Medianas m ON m.ProcesoKey = ab.ProcesoKey
         JOIN dw.Dim_Etapa s ON s.EtapaKey = m.EtapaKey AND s.Orden > ab.Orden
         GROUP BY ab.CasoId
     ),
@@ -65,8 +67,8 @@ BEGIN
                     * ca.Factor / 60.0 AS decimal(9,2)) AS HorasEstimadas
         FROM @Abiertos ab
         JOIN Carga ca ON ca.ResponsableKey = ab.ResponsableKey
-        LEFT JOIN Medianas med ON med.ProcesoKey = ab.ProcesoKey AND med.EtapaKey = ab.EtapaKey
-        LEFT JOIN Actual act ON act.CasoId = ab.CasoId
+        LEFT JOIN @Medianas med ON med.ProcesoKey = ab.ProcesoKey AND med.EtapaKey = ab.EtapaKey
+        LEFT JOIN @Actual act ON act.CasoId = ab.CasoId
         LEFT JOIN Siguientes sig ON sig.CasoId = ab.CasoId
     )
     INSERT @Riesgo
