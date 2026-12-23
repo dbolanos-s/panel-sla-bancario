@@ -22,3 +22,11 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Datos generados (se crean con python -m etl.generar)
+datos/generados/
+
+# .NET
+bin/
+obj/
+TestResults/
