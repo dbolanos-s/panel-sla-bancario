@@ -1,0 +1,24 @@
+fecha,nombre,fecha_original,nota
+2026-01-01,Año Nuevo,2026-01-01,
+2026-01-02,Año Nuevo (día adicional),2026-01-02,Decreto ejecutivo de diciembre de 2025
+2026-02-16,Carnaval (lunes),2026-02-16,
+2026-02-17,Carnaval (martes),2026-02-17,
+2026-04-03,Viernes Santo,2026-04-03,
+2026-05-01,Día del Trabajo,2026-05-01,
+2026-05-25,Batalla del Pichincha,2026-05-24,Trasladado de domingo a lunes
+2026-08-10,Primer Grito de Independencia,2026-08-10,
+2026-10-09,Independencia de Guayaquil,2026-10-09,
+2026-11-02,Día de los Difuntos,2026-11-02,
+2026-11-03,Independencia de Cuenca,2026-11-03,
+2026-12-25,Navidad,2026-12-25,
+2027-01-01,Año Nuevo,2027-01-01,
+2027-02-08,Carnaval (lunes),2027-02-08,
+2027-02-09,Carnaval (martes),2027-02-09,
+2027-03-26,Viernes Santo,2027-03-26,
+2027-04-30,Día del Trabajo,2027-05-01,Trasladado de sábado a viernes
+2027-05-24,Batalla del Pichincha,2027-05-24,
+2027-08-09,Primer Grito de Independencia,2027-08-10,Trasladado de martes a lunes
+2027-10-08,Independencia de Guayaquil,2027-10-09,Trasladado de sábado a viernes
+2027-11-01,Día de los Difuntos e Independencia de Cuenca (primer día),,El calendario fija descanso el 1 y el 2 de noviembre
+2027-11-02,Día de los Difuntos e Independencia de Cuenca (segundo día),,El calendario fija descanso el 1 y el 2 de noviembre
+2027-12-25,Navidad,2027-12-25,Cae sábado y no se traslada
