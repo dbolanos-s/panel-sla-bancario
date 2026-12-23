@@ -14,8 +14,7 @@ node_modules/
 dist/
 
 # Power BI (caché local)
-.pbi/localSettings.json
-.pbi/cache.abf
+**/.pbi/
 
 # Editores y sistema
 .vscode/
