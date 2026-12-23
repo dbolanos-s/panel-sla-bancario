@@ -1,0 +1,24 @@
+/// Fecha de corte: el «ahora» del panel.
+table Parametro
+	isHidden
+
+	column FechaCorte
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaCorte
+
+	column UltimaCarga
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: UltimaCarga
+
+	partition Parametro = m
+		mode: import
+		source =
+				let
+				    Filas = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMjIwMtM1NNI1MgoxNLAyACElHQVkYSMDKyMLKwNTpdhYAA==", BinaryEncoding.Base64), Compression.Deflate)), {"FechaCorte", "UltimaCarga"}),
+				    Tipos = Table.TransformColumnTypes(Filas, {{"FechaCorte", type datetime}, {"UltimaCarga", type datetime}}, "en-US")
+				in
+				    Tipos

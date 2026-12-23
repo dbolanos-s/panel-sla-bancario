@@ -98,7 +98,9 @@ Para poder explicar cada parte en una entrevista. Compara con lo que ya usas: Dj
 4. *¿Por qué `DIVIDE` y no `/`?* Devuelve vacío si el divisor es cero, en vez de un error.
 5. *¿Cuál es la etapa que más demora?* En total, Validación documental. Pero en Reclamo de tarjeta y Servicio de cobro es Aprobación: el total depende de la mezcla de procesos y conviene filtrar antes de concluir.
 
-**Tu turno.** Abre el `.pbip`, actualiza con tu clave y crea la medida `Horas promedio del caso` a partir de `Hechos_Caso[MinutosHabiles]`. Guarda y mira el cambio con `git diff`.
+**La demostración.** `powerbi/demo` es el mismo informe con los datos comprimidos dentro de cada tabla, como hace «Introducir datos» en Power BI. La crea [etl/demo.py](../etl/demo.py) y una prueba comprueba que solo cambia el origen de los datos.
+
+**Tu turno.** Abre `powerbi/demo/PanelSlaDemo.pbip`, pulsa Actualizar y crea la medida `Horas promedio del caso` a partir de `Hechos_Caso[MinutosHabiles]`. Guarda y mira el cambio con `git diff`. Después deshazlo con `git restore powerbi/demo`.
 
 ## Hito 6. Pruebas
 

@@ -1,6 +1,6 @@
 # Alerta de vencimiento: diseño
 
-> **Estado: diseñada, no creada ni activada.** Necesita la cuenta de Microsoft de Doménica y su permiso. Nada de esta página se ha probado.
+> **Ejercicio de diseño, fuera del alcance de la demostración.** El proyecto es local y sin costo, así que la alerta no se creó ni se va a activar. Nada de esta página se ha probado.
 
 ## Qué debe lograr
 
@@ -14,7 +14,7 @@ Power Automate corre en la nube y la base está en `127.0.0.1`, así que no pued
 
 | Opción | Cómo llega el dato | A favor | En contra |
 |---|---|---|---|
-| **A. Archivo en OneDrive** (recomendada para la demo) | La API exporta un CSV y un script lo deja en OneDrive | No abre puertos; usa conectores comunes | El equipo debe estar encendido |
+| **A. Archivo en OneDrive** (la más simple) | La API exporta un CSV y un script lo deja en OneDrive | No abre puertos; usa conectores comunes | El equipo debe estar encendido |
 | B. Puerta de enlace local | Conector de SQL Server a través de una puerta de enlace | Es lo habitual en una empresa | Instalar la puerta de enlace; el conector suele pedir licencia premium |
 | C. API publicada | El flujo llama a la API por HTTP | Limpio y en tiempo real | Hay que publicar la API con autenticación; la acción HTTP suele pedir licencia premium |
 
@@ -49,7 +49,7 @@ flowchart TD
 > Quedan 3,8 h hábiles y el trabajo pendiente suele tomar 17,9 h. Está en Validación documental; responsable con 10 casos.
 > Límite: 22-12-2026 13:48.
 
-## Pruebas antes de activarla
+## Cómo se probaría
 
 | Caso | Resultado esperado |
 |---|---|
@@ -61,9 +61,9 @@ flowchart TD
 
 Con la fecha de corte fija el CSV no cambia de un día a otro. Para una demo real hay que pasar la hora actual a la carga.
 
-## Qué falta para activarla
+## Si algún día se construyera
 
-1. Permiso de Doménica y su cuenta de Microsoft.
-2. Confirmar qué conectores incluye su licencia.
-3. Crear la tabla `AlertasEnviadas` y el flujo, enviando los correos **solo a ella misma**.
+1. Usar una cuenta de Microsoft con permiso de su dueña.
+2. Confirmar qué conectores incluye la licencia y si tienen costo.
+3. Crear la tabla `AlertasEnviadas` y el flujo, enviando los correos **solo a la propia cuenta**.
 4. Ejecutar las cinco pruebas de arriba y anotar el resultado.

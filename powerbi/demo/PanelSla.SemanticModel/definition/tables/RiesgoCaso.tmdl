@@ -1,0 +1,101 @@
+/// Foto de los casos abiertos en la fecha de corte. La regla se calcula en SQL (dw.fn_RiesgoCaso).
+table RiesgoCaso
+
+	column CasoId
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CasoId
+
+	column ProcesoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProcesoKey
+
+	column ResponsableKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ResponsableKey
+
+	column EtapaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: EtapaKey
+
+	column EtapaActual
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EtapaActual
+
+	column FechaLimite
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaLimite
+
+	column HorasRestantes
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HorasRestantes
+
+	column HorasEstimadas
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HorasEstimadas
+
+	column HolguraHoras
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HolguraHoras
+
+	column CargaResponsable
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CargaResponsable
+
+	column FactorCarga
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: FactorCarga
+
+	column NivelRiesgo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: NivelRiesgo
+		sortByColumn: OrdenRiesgo
+
+	column OrdenRiesgo
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: OrdenRiesgo
+
+	column VenceEn24h
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: VenceEn24h
+
+	column Motivo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motivo
+
+	partition RiesgoCaso = m
+		mode: import
+		source =
+				let
+				    Filas = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate)), {"CasoId", "ProcesoKey", "ResponsableKey", "EtapaKey", "EtapaActual", "FechaLimite", "HorasRestantes", "HorasEstimadas", "HolguraHoras", "CargaResponsable", "FactorCarga", "NivelRiesgo", "OrdenRiesgo", "VenceEn24h", "Motivo"}),
+				    Tipos = Table.TransformColumnTypes(Filas, {{"CasoId", type text}, {"ProcesoKey", Int64.Type}, {"ResponsableKey", Int64.Type}, {"EtapaKey", Int64.Type}, {"EtapaActual", type text}, {"FechaLimite", type datetime}, {"HorasRestantes", type number}, {"HorasEstimadas", type number}, {"HolguraHoras", type number}, {"CargaResponsable", Int64.Type}, {"FactorCarga", type number}, {"NivelRiesgo", type text}, {"OrdenRiesgo", Int64.Type}, {"VenceEn24h", type logical}, {"Motivo", type text}}, "en-US")
+				in
+				    Tipos

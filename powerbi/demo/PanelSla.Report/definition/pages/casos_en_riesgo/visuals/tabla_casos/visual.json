@@ -1,0 +1,211 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "tabla_casos",
+  "position": {
+    "x": 16,
+    "y": 186,
+    "z": 24000,
+    "width": 1248,
+    "height": 296,
+    "tabOrder": 24000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RiesgoCaso"
+                    }
+                  },
+                  "Property": "CasoId"
+                }
+              },
+              "queryRef": "RiesgoCaso.CasoId",
+              "nativeQueryRef": "CasoId"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RiesgoCaso"
+                    }
+                  },
+                  "Property": "NivelRiesgo"
+                }
+              },
+              "queryRef": "RiesgoCaso.NivelRiesgo",
+              "nativeQueryRef": "NivelRiesgo",
+              "displayName": "Riesgo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Proceso"
+                    }
+                  },
+                  "Property": "Proceso"
+                }
+              },
+              "queryRef": "Dim_Proceso.Proceso",
+              "nativeQueryRef": "Proceso"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Responsable"
+                    }
+                  },
+                  "Property": "Responsable"
+                }
+              },
+              "queryRef": "Dim_Responsable.Responsable",
+              "nativeQueryRef": "Responsable"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RiesgoCaso"
+                    }
+                  },
+                  "Property": "FechaLimite"
+                }
+              },
+              "queryRef": "RiesgoCaso.FechaLimite",
+              "nativeQueryRef": "FechaLimite",
+              "displayName": "Fecha límite"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RiesgoCaso"
+                    }
+                  },
+                  "Property": "HolguraHoras"
+                }
+              },
+              "queryRef": "RiesgoCaso.HolguraHoras",
+              "nativeQueryRef": "HolguraHoras",
+              "displayName": "Holgura (h)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RiesgoCaso"
+                    }
+                  },
+                  "Property": "Motivo"
+                }
+              },
+              "queryRef": "RiesgoCaso.Motivo",
+              "nativeQueryRef": "Motivo"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "RiesgoCaso"
+                  }
+                },
+                "Property": "HolguraHoras"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Casos abiertos, del más urgente al menos urgente'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#333333'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
