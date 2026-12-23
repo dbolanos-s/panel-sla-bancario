@@ -1,0 +1,89 @@
+/// Una fila por caso.
+table Hechos_Caso
+
+	column CasoId
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CasoId
+
+	column ProcesoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProcesoKey
+
+	column ResponsableKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ResponsableKey
+
+	column FechaIngresoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: FechaIngresoKey
+
+	column FechaLimiteKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: FechaLimiteKey
+
+	column FechaCierreKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: FechaCierreKey
+
+	column FechaIngreso
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaIngreso
+
+	column FechaLimite
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaLimite
+
+	column FechaCierre
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: FechaCierre
+
+	column Estado
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Estado
+
+	column CumpleSla
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: CumpleSla
+
+	column MinutosHabiles
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: MinutosHabiles
+
+	partition Hechos_Caso = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Hechos_Caso"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"CasoId", "ProcesoKey", "ResponsableKey", "FechaIngresoKey", "FechaLimiteKey", "FechaCierreKey", "FechaIngreso", "FechaLimite", "FechaCierre", "Estado", "CumpleSla", "MinutosHabiles"})
+				in
+				    Columnas

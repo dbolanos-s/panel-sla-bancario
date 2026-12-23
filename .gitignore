@@ -14,11 +14,18 @@ node_modules/
 dist/
 
 # Power BI (caché local)
-.pbi/localSettings.json
-.pbi/cache.abf
+**/.pbi/
 
 # Editores y sistema
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Datos generados (se crean con python -m etl.generar)
+datos/generados/
+
+# .NET
+bin/
+obj/
+TestResults/

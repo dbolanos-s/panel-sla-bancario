@@ -1,0 +1,55 @@
+/// La regla aplicada en cortes pasados frente a dos alertas comunes.
+table EvaluacionRiesgo
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: Orden
+
+	column Alerta
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Alerta
+		sortByColumn: Orden
+
+	column Observaciones
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Observaciones
+
+	column Aciertos
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Aciertos
+
+	column FalsasAlarmas
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: FalsasAlarmas
+
+	column NoAvisados
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: NoAvisados
+
+	column HorasAnticipacion
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HorasAnticipacion
+
+	partition EvaluacionRiesgo = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "EvaluacionRiesgo"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"Orden", "Alerta", "Observaciones", "Aciertos", "FalsasAlarmas", "NoAvisados", "HorasAnticipacion"})
+				in
+				    Columnas

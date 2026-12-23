@@ -1,0 +1,67 @@
+/// Calendario 2026-2027 con feriados de Ecuador. Filtra por fecha de cierre salvo que la medida diga otra cosa.
+table Dim_Fecha
+	dataCategory: Time
+
+	column FechaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Fecha
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Anio
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Mes
+
+	column NombreMes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: NombreMes
+		sortByColumn: Mes
+
+	column AnioMes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AnioMes
+
+	column DiaSemana
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: DiaSemana
+
+	column NombreFeriado
+		dataType: string
+		summarizeBy: none
+		sourceColumn: NombreFeriado
+
+	column EsHabil
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: EsHabil
+
+	partition Dim_Fecha = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Dim_Fecha"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"FechaKey", "Fecha", "Anio", "Mes", "NombreMes", "AnioMes", "DiaSemana", "NombreFeriado", "EsHabil"})
+				in
+				    Columnas

@@ -1,0 +1,194 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "tabla_evaluacion",
+  "position": {
+    "x": 648,
+    "y": 498,
+    "z": 26000,
+    "width": 616,
+    "height": 206,
+    "tabOrder": 26000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EvaluacionRiesgo"
+                    }
+                  },
+                  "Property": "Alerta"
+                }
+              },
+              "queryRef": "EvaluacionRiesgo.Alerta",
+              "nativeQueryRef": "Alerta"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EvaluacionRiesgo"
+                    }
+                  },
+                  "Property": "Aciertos"
+                }
+              },
+              "queryRef": "EvaluacionRiesgo.Aciertos",
+              "nativeQueryRef": "Aciertos",
+              "displayName": "Aciertos"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EvaluacionRiesgo"
+                    }
+                  },
+                  "Property": "FalsasAlarmas"
+                }
+              },
+              "queryRef": "EvaluacionRiesgo.FalsasAlarmas",
+              "nativeQueryRef": "FalsasAlarmas",
+              "displayName": "Falsas alarmas"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EvaluacionRiesgo"
+                    }
+                  },
+                  "Property": "NoAvisados"
+                }
+              },
+              "queryRef": "EvaluacionRiesgo.NoAvisados",
+              "nativeQueryRef": "NoAvisados",
+              "displayName": "No avisados"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Precisión"
+                }
+              },
+              "queryRef": "Medidas.Precisión",
+              "nativeQueryRef": "Precisión"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Cobertura"
+                }
+              },
+              "queryRef": "Medidas.Cobertura",
+              "nativeQueryRef": "Cobertura"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EvaluacionRiesgo"
+                    }
+                  },
+                  "Property": "HorasAnticipacion"
+                }
+              },
+              "queryRef": "EvaluacionRiesgo.HorasAnticipacion",
+              "nativeQueryRef": "HorasAnticipacion",
+              "displayName": "Anticipación (h)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'¿Sirve la alerta? Resultado en cortes pasados (datos simulados)'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#333333'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

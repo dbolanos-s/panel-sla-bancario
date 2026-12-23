@@ -1,0 +1,54 @@
+/// La regla aplicada en cortes pasados frente a dos alertas comunes.
+table EvaluacionRiesgo
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: Orden
+
+	column Alerta
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Alerta
+		sortByColumn: Orden
+
+	column Observaciones
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Observaciones
+
+	column Aciertos
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Aciertos
+
+	column FalsasAlarmas
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: FalsasAlarmas
+
+	column NoAvisados
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: NoAvisados
+
+	column HorasAnticipacion
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: HorasAnticipacion
+
+	partition EvaluacionRiesgo = m
+		mode: import
+		source =
+				let
+				    Filas = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Pcu9CsIwFAXgVzkEBIVQ8tvGsbuTgkvIIEnQQpuIrYNv783S4R4uh/N5LznYdcrrs+L9qb8ct0eqOI7zVk+MQyo3cChNs/ZIayj6zp0Dh1dk77nEjFygDF47kEJTaEHU0cp0qm+ASuYEDkh5xu0yItayfpcp1V0OZLSlk7Y5p0P4Aw==", BinaryEncoding.Base64), Compression.Deflate)), {"Orden", "Alerta", "Observaciones", "Aciertos", "FalsasAlarmas", "NoAvisados", "HorasAnticipacion"}),
+				    Tipos = Table.TransformColumnTypes(Filas, {{"Orden", Int64.Type}, {"Alerta", type text}, {"Observaciones", Int64.Type}, {"Aciertos", Int64.Type}, {"FalsasAlarmas", Int64.Type}, {"NoAvisados", Int64.Type}, {"HorasAnticipacion", type number}}, "en-US")
+				in
+				    Tipos

@@ -1,0 +1,29 @@
+/// Personas ficticias que atienden los casos.
+table Dim_Responsable
+
+	column ResponsableKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: ResponsableKey
+
+	column Responsable
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Responsable
+
+	column Equipo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Equipo
+
+	partition Dim_Responsable = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Vista = Origen{[Schema = "bi", Item = "Dim_Responsable"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"ResponsableKey", "Responsable", "Equipo"})
+				in
+				    Columnas
